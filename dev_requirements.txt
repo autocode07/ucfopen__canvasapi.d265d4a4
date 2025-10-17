@@ -1,0 +1,4 @@
+-r tests_requirements.txt
+
+Sphinx
+sphinx-rtd-theme
