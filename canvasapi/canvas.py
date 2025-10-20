@@ -31,13 +31,6 @@ class Canvas(object):
         :type access_token: str
         """
         new_url = get_institution_url(base_url)
-
-        if 'api/v1' in base_url:
-            warnings.warn(
-                "`base_url` no longer requires an API version be specified. "
-                "Rewriting `base_url` to {}".format(new_url),
-                DeprecationWarning
-            )
         base_url = new_url + '/api/v1/'
 
         self.__requester = Requester(base_url, access_token)
