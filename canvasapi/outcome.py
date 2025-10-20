@@ -93,7 +93,7 @@ class OutcomeLink(CanvasObject):
 
 
 @python_2_unicode_compatible
-class OutcomeGroup(CanvasObject):
+class OutcomeGroup():
 
     def __str__(self):
         return "{} ({})".format(self.title, self.url)
