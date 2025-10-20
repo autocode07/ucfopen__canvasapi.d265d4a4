@@ -128,33 +128,6 @@ class Course(CanvasObject):
             _kwargs=combine_kwargs(**kwargs)
         )
 
-    def enroll_user(self, user, enrollment_type, **kwargs):
-        """
-        Create a new user enrollment for a course or a section.
-
-        :calls: `POST /api/v1/courses/:course_id/enrollments \
-        <https://canvas.instructure.com/doc/api/enrollments.html#method.enrollments_api.create>`_
-
-        :param user: The object or ID of the user to enroll in this course.
-        :type user: :class:`canvasapi.user.User` or int
-        :param enrollment_type: The type of enrollment.
-        :type enrollment_type: str
-        :rtype: :class:`canvasapi.enrollment.Enrollment`
-        """
-        from canvasapi.enrollment import Enrollment
-        from canvasapi.user import User
-
-        kwargs['enrollment[user_id]'] = obj_or_id(user, "user", (User,))
-        kwargs['enrollment[type]'] = enrollment_type
-
-        response = self._requester.request(
-            'POST',
-            'courses/{}/enrollments'.format(self.id),
-            _kwargs=combine_kwargs(**kwargs)
-        )
-
-        return Enrollment(self._requester, response.json())
-
     def get_recent_students(self):
         """
         Return a list of students in the course ordered by how recently they
@@ -302,26 +275,6 @@ class Course(CanvasObject):
         )
         return Assignment(self._requester, response.json())
 
-    def get_assignments(self, **kwargs):
-        """
-        List all of the assignments in this course.
-
-        :calls: `GET /api/v1/courses/:course_id/assignments \
-        <https://canvas.instructure.com/doc/api/assignments.html#method.assignments_api.index>`_
-
-        :rtype: :class:`canvasapi.paginated_list.PaginatedList` of
-            :class:`canvasapi.assignment.Assignment`
-        """
-        from canvasapi.assignment import Assignment
-
-        return PaginatedList(
-            Assignment,
-            self._requester,
-            'GET',
-            'courses/{}/assignments'.format(self.id),
-            _kwargs=combine_kwargs(**kwargs)
-        )
-
     def create_assignment(self, assignment, **kwargs):
         """
         Create a new assignment for this course.
@@ -463,35 +416,6 @@ class Course(CanvasObject):
         response = self._requester.request(
             'GET',
             'courses/{}/modules/{}'.format(self.id, module_id),
-        )
-        module_json = response.json()
-        module_json.update({'course_id': self.id})
-
-        return Module(self._requester, module_json)
-
-    def create_module(self, module, **kwargs):
-        """
-        Create a new module.
-
-        :calls: `POST /api/v1/courses/:course_id/modules \
-        <https://canvas.instructure.com/doc/api/modules.html#method.context_modules_api.create>`_
-
-        :param module: The attributes for the module.
-        :type module: dict
-        :returns: The created module.
-        :rtype: :class:`canvasapi.module.Module`
-        """
-        from canvasapi.module import Module
-
-        if isinstance(module, dict) and 'name' in module:
-            kwargs['module'] = module
-        else:
-            raise RequiredFieldMissing("Dictionary with key 'name' is required.")
-
-        response = self._requester.request(
-            'POST',
-            'courses/{}/modules'.format(self.id),
-            _kwargs=combine_kwargs(**kwargs)
         )
         module_json = response.json()
         module_json.update({'course_id': self.id})
@@ -726,46 +650,6 @@ class Course(CanvasObject):
             _kwargs=combine_kwargs(**kwargs)
         )
 
-    def create_group_category(self, name, **kwargs):
-        """
-        Create a group category.
-
-        :calls: `POST /api/v1/courses/:course_id/group_categories \
-        <https://canvas.instructure.com/doc/api/group_categories.html#method.group_categories.create>`_
-
-        :param name: Name of the category.
-        :type name: str
-        :rtype: :class:`canvasapi.group.GroupCategory`
-        """
-        from canvasapi.group import GroupCategory
-
-        response = self._requester.request(
-            'POST',
-            'courses/{}/group_categories'.format(self.id),
-            name=name,
-            _kwargs=combine_kwargs(**kwargs)
-        )
-        return GroupCategory(self._requester, response.json())
-
-    def list_group_categories(self):
-        """
-        List group categories for a context.
-
-        :calls: `GET /api/v1/courses/:course_id/group_categories \
-        <https://canvas.instructure.com/doc/api/group_categories.html#method.group_categories.index>`_
-
-        :rtype: :class:`canvasapi.paginated_list.PaginatedList` of
-            :class:`canvasapi.group.GroupCategory`
-        """
-        from canvasapi.group import GroupCategory
-
-        return PaginatedList(
-            GroupCategory,
-            self._requester,
-            'GET',
-            'courses/{}/group_categories'.format(self.id)
-        )
-
     def get_file(self, file, **kwargs):
         """
         Return the standard attachment json object for a file.
@@ -950,27 +834,6 @@ class Course(CanvasObject):
 
         return response.json().get('reorder')
 
-    def create_assignment_group(self, **kwargs):
-        """
-        Create a new assignment group for this course.
-
-        :calls: `POST /api/v1/courses/:course_id/assignment_groups \
-        <https://canvas.instructure.com/doc/api/assignment_groups.html#method.assignment_groups_api.create>`_
-
-        :rtype: :class:`canvasapi.assignment.AssignmentGroup`
-        """
-        from canvasapi.assignment import AssignmentGroup
-
-        response = self._requester.request(
-            'POST',
-            'courses/{}/assignment_groups'.format(self.id),
-            _kwargs=combine_kwargs(**kwargs)
-        )
-        response_json = response.json()
-        response_json.update({'course_id': self.id})
-
-        return AssignmentGroup(self._requester, response_json)
-
     def create_external_tool(self, name, privacy_level, consumer_key, shared_secret, **kwargs):
         """
         Create an external tool in the current course.
@@ -1018,24 +881,6 @@ class Course(CanvasObject):
         response = self._requester.request(
             'GET',
             'courses/{}/analytics/activity'.format(self.id)
-        )
-
-        return response.json()
-
-    def get_course_level_assignment_data(self, **kwargs):
-        """
-        Return a list of assignments for the course sorted by due date
-
-        :calls: `GET /api/v1/courses/:course_id/analytics/assignments \
-        <https://canvas.instructure.com/doc/api/analytics.html#method.analytics_api.course_assignments>`_
-
-        :rtype: dict
-        """
-
-        response = self._requester.request(
-            'GET',
-            'courses/{}/analytics/assignments'.format(self.id),
-            _kwargs=combine_kwargs(**kwargs)
         )
 
         return response.json()
@@ -1100,29 +945,6 @@ class Course(CanvasObject):
         response = self._requester.request(
             'GET',
             'courses/{}/analytics/users/{}/assignments'.format(self.id, user_id)
-        )
-
-        return response.json()
-
-    def get_user_in_a_course_level_messaging_data(self, user):
-        """
-        Return messaging hits grouped by day through the entire history of the course
-
-        :calls: `GET /api/v1/courses/:course_id/analytics/users/:student_id/communication \
-        <https://canvas.instructure.com/doc/api/analytics.html#method.analytics_api.student_in_course_messaging>`_
-
-        :param user: The object or ID of the related user
-        :type user: :class:`canvasapi.user.User` or int
-
-        :rtype: dict
-        """
-        from canvasapi.user import User
-
-        user_id = obj_or_id(user, "user", (User,))
-
-        response = self._requester.request(
-            'GET',
-            'courses/{}/analytics/users/{}/communication'.format(self.id, user_id)
         )
 
         return response.json()
@@ -1622,24 +1444,6 @@ class Course(CanvasObject):
             'GET',
             'courses/{}/outcome_group_links'.format(self.id)
         )
-
-    def get_outcome_results(self, **kwargs):
-        """
-        Get all outcome results for context - BETA
-
-        :calls: `GET /api/v1/courses/:course_id/outcome_results \
-        <https://canvas.instructure.com/doc/api/outcome_results.html#method.outcome_results.index>`_
-
-        :returns: List of potential related outcome result dicts.
-        :rtype: dict
-        """
-        response = self._requester.request(
-            'GET',
-            'courses/{}/outcome_results'.format(self.id),
-            _kwargs=combine_kwargs(**kwargs)
-        )
-
-        return response.json()
 
     def get_outcome_result_rollups(self, **kwargs):
         """
