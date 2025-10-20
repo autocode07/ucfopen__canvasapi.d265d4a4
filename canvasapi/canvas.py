@@ -602,34 +602,6 @@ class Canvas(object):
             'destroy'
         ]
 
-        try:
-            if event not in ALLOWED_EVENTS:
-                raise ValueError(
-                    '{} is not a valid action. Please use one of the following: {}'.format(
-                        event,
-                        ','.join(ALLOWED_EVENTS)
-                    )
-                )
-
-            if len(conversation_ids) > 500:
-                raise ValueError(
-                    'You have requested {} updates, which exceeds the limit of 500'.format(
-                        len(conversation_ids)
-                    )
-                )
-
-            response = self.__requester.request(
-                'PUT',
-                'conversations',
-                event=event,
-                **{"conversation_ids[]": conversation_ids}
-            )
-            return_progress = Progress(self.__requester, response.json())
-            return return_progress
-
-        except ValueError as e:
-            return e
-
     def create_calendar_event(self, calendar_event, **kwargs):
         """
         Create a new Calendar Event.
